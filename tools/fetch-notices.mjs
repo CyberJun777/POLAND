@@ -17,17 +17,27 @@ export function pickTranslation(json) {
   return clean(t);
 }
 async function translate(text, lang) {
-  const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text.slice(0, 450))}&langpair=${lang}|ko`;
+  const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text.slice(0, 480))}&langpair=${lang}|ko`;
   return pickTranslation(await (await fetch(url)).json());
 }
 
 const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 const clean = (s = "") => s
   .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
-  .replace(/<[^>]+>/g, "")
+  .replace(/&lt;/g, "<").replace(/&gt;/g, ">") // 본문 HTML이 이스케이프돼 오는 피드도 있음
+  .replace(/<[^>]+>/g, " ")
   .replace(/&(#x?[0-9a-f]+|\w+);/gi, (m, e) => e[0] === "#" ? String.fromCodePoint(parseInt(e.slice(e[1] === "x" ? 2 : 1), e[1] === "x" ? 16 : 10)) : ENT[e] ?? m)
+  .replace(/\s+/g, " ")
   .trim();
 const tag = (xml, name) => xml.match(new RegExp(`<${name}\\b[^>]*>([\\s\\S]*?)</${name}>`, "i"))?.[1];
+
+// 본문 앞부분만: MyMemory는 한 번에 500바이트 남짓까지 받는다
+export function excerpt(text, max = 400) {
+  const t = text.replace(/The post .* appeared first on .*$/i, "").replace(/\s*\[(…|\.\.\.)\]\s*$/, "").trim();
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max);
+  return cut.slice(0, cut.lastIndexOf(" ") > max * 0.6 ? cut.lastIndexOf(" ") : max) + "…";
+}
 
 // RSS(<item>)와 Atom(<entry>) 둘 다 읽는다
 export function parseFeed(xml) {
@@ -36,7 +46,8 @@ export function parseFeed(xml) {
     const link = clean(tag(b, "link")) || b.match(/<link\b[^>]*href="([^"]+)"/i)?.[1] || "";
     const raw = clean(tag(b, "pubDate") || tag(b, "updated") || tag(b, "published") || tag(b, "dc:date"));
     const d = raw ? new Date(raw.replace(/^(\d{4}-\d\d-\d\d) (\d)/, "$1T$2")) : null;
-    return { title: clean(tag(b, "title")), link: clean(link), date: d && !isNaN(d) ? d.toISOString().slice(0, 10) : "" };
+    const body = excerpt(clean(tag(b, "content:encoded") || tag(b, "description") || tag(b, "summary") || tag(b, "content")));
+    return { title: clean(tag(b, "title")), link: clean(link), date: d && !isNaN(d) ? d.toISOString().slice(0, 10) : "", body };
   }).filter((i) => i.title && /^https?:\/\//.test(i.link));
 }
 
@@ -54,17 +65,23 @@ async function main() {
   if (!items.length) throw new Error("모든 피드 실패: notices.json을 덮어쓰지 않음");
   items.sort((a, b) => b.date.localeCompare(a.date));
 
-  // 전에 번역해 둔 제목은 다시 쓰고, 새 글만 번역한다
+  // 전에 번역해 둔 것은 다시 쓰고, 새 글만 번역한다 (최신 글부터)
   const file = new URL("../notices.json", import.meta.url);
   const old = await readFile(file, "utf8").then((s) => JSON.parse(s).items, () => []);
-  const done = new Map(old.filter((o) => o.ko).map((o) => [o.link + o.title, o.ko]));
+  const prev = new Map(old.map((o) => [o.link + o.title, o]));
+  let quotaLeft = true;
   for (const i of items) {
-    i.ko = done.get(i.link + i.title) || "";
-    if (i.ko) continue;
+    const p = prev.get(i.link + i.title);
+    i.ko = p?.ko || "";
+    i.koBody = p?.body === i.body ? p?.koBody || "" : "";
     const lang = FEEDS.find((f) => f.src === i.src).lang;
-    try { i.ko = await translate(i.title, lang); } catch (e) { console.error(`번역 실패: ${e.message}`); }
-    if (!i.ko) break; // 한도 초과면 나머지는 내일
+    for (const [from, to] of [["title", "ko"], ["body", "koBody"]]) {
+      if (!quotaLeft || i[to] || !i[from]) continue;
+      try { i[to] = await translate(i[from], lang); } catch (e) { console.error(`번역 실패: ${e.message}`); }
+      if (!i[to]) quotaLeft = false; // 한도 초과면 나머지는 내일
+    }
   }
+  console.log(`번역: 제목 ${items.filter((i) => i.ko).length}, 본문 ${items.filter((i) => i.koBody).length} / ${items.length}`);
   await writeFile(file, JSON.stringify({ items }, null, 1) + "\n");
   console.log(`notices.json: ${items.length}건`);
 }

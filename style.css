@@ -171,6 +171,9 @@ input:focus, select:focus { outline: 2px solid #d0d0d5; outline-offset: 0; }
 .report figure { margin: 0; }
 .report figure img { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 8px; display: block; }
 .report figcaption { font-size: .78rem; color: var(--muted); padding-top: 3px; }
+.notice-body { padding: 10px 14px 4px; border-top: 1px solid var(--line); font-size: .9rem; line-height: 1.6; }
+.notice-body p { margin: 0 0 8px; }
+.notice-body .orig-text { color: var(--muted); font-size: .8rem; }
 .report .orig { display: block; padding: 0 14px 12px; font-size: .82rem; color: var(--muted); }
 @media (max-width: 720px) { .report dl { grid-template-columns: 1fr; gap: 2px; } .report dd { margin-bottom: 8px; } }
 .badge.ad { background: #f1efe9; color: #8a7a52; font-size: .7rem; padding: 0 6px; }

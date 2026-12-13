@@ -56,8 +56,10 @@ async function renderNotices() {
     catch { $("#notices").innerHTML = `<li class="empty">공지를 불러오지 못했습니다</li>`; return; }
   }
   const list = noticesAll ? notices : notices.slice(0, 6);
-  $("#notices").innerHTML = list.map((n) => `<li><span>${n.src === "야기엔카 기숙사" ? "🏠" : n.src === "AMU 교환학생처" ? "🌍" : "🎓"}</span>
-    <div class="txt"><a href="${esc(n.link)}" target="_blank" rel="noopener"><b>${esc(n.ko || n.title)}</b></a>${n.ko ? `<small>${esc(n.title)}</small>` : ""}<small>${esc(n.src)}${n.date ? " · " + fmtDate(n.date) : ""}</small></div><span>↗</span></li>`).join("");
+  $("#notices").innerHTML = list.map((n) => `<li class="report"><details><summary><span>${n.src === "야기엔카 기숙사" ? "🏠" : n.src === "AMU 교환학생처" ? "🌍" : "🎓"}</span>
+    <div class="txt"><b>${esc(n.ko || n.title)}</b>${n.ko ? `<small>${esc(n.title)}</small>` : ""}<small>${esc(n.src)}${n.date ? " · " + fmtDate(n.date) : ""}</small></div><span class="chev">▾</span></summary>
+    <div class="notice-body">${n.koBody ? `<p>${esc(n.koBody)}</p><p class="orig-text">${esc(n.body)}</p>` : n.body ? `<p>${esc(n.body)}</p><p class="orig-text">번역은 다음 갱신 때 붙습니다</p>` : ""}</div>
+    <a class="orig" href="${esc(n.link)}" target="_blank" rel="noopener">원문 전체 보기 ↗</a></details></li>`).join("");
   $("#notices-more").hidden = notices.length <= 6;
   $("#notices-more").textContent = noticesAll ? "접기" : `더 보기 (${notices.length}건)`;
 }

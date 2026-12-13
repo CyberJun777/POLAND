@@ -357,7 +357,11 @@ $("#cal-list").addEventListener("click", (e) => {
 
 /* ── 후기 ── */
 const isWeb = (u) => /^https?:\/\//i.test(u);
-const reviewLi = (r, del) => `<li><div class="txt"><a href="${esc(r.url)}" target="_blank" rel="noopener"><b>${esc(r.title)}</b></a>
+const reviewDetail = (r) => `<li class="report"><details><summary><div class="txt"><b>${esc(r.title)}</b>
+  <small>${[r.src, r.date].filter(Boolean).map(esc).join(" · ")}</small><small>${esc(r.note)}</small></div><span class="chev">▾</span></summary>
+  <dl>${r.detail.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
+  <a class="orig" href="${esc(r.url)}" target="_blank" rel="noopener">원문 PDF 보기 (제주대 게시판) ↗</a></details></li>`;
+const reviewLi = (r, del) => r.detail ? reviewDetail(r) : `<li><div class="txt"><a href="${esc(r.url)}" target="_blank" rel="noopener"><b>${esc(r.title)}</b></a>
   <small>${[r.src, r.date].filter(Boolean).map(esc).join(" · ")}${r.ad ? ' <span class="badge ad">협업</span>' : ""}</small>
   ${r.note ? `<small>${esc(r.note)}</small>` : ""}</div>${del != null ? `<button class="del" data-del="${del}" aria-label="${esc(r.title)} 삭제">×</button>` : "<span>↗</span>"}</li>`;
 function renderReviews() {

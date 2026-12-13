@@ -122,13 +122,13 @@ const PACKING = {
 const STEPS = [
   { phase: "선발", items: [
     { id: "home-apply", title: "본교 교환학생 지원·선발", desc: "본교 국제처 공고에 따라 지원. 지원 학교로 UAM 선택" },
-    { id: "nomination", title: "본교가 UAM에 나를 지명(nomination)", desc: "본교 담당자가 UAM에 보냄. 가을학기·1년 지명 마감 5월 31일 (2026/27 기준, 봄학기는 확인 필요)" },
+    { id: "nomination", title: "본교가 UAM에 나를 지명(nomination)", desc: "본교 담당자가 UAM에 보냄. 마감: 가을학기·1년 5월 31일 / 봄학기 11월 30일 (UAM fact sheet 2025/26)" },
   ]},
   { phase: "UAM 지원", items: [
-    { id: "usosirk", title: "UAM 지원서 제출 (USOSirk)", desc: "지명 후 메일로 오는 링크로 지원. 지명 때 쓴 이메일 하나만 계속 쓸 것 (비자·보안 때문)" },
+    { id: "usosirk", title: "UAM 지원서 제출 (USOSirk)", desc: "가을·1년 4/1–6/30, 봄 10/15–12/15. 지명 후 메일로 오는 링크로 지원. 지명 때 쓴 이메일 하나만 계속 쓸 것 (비자·보안 때문)" },
     { id: "la", title: "학습계약서(Learning Agreement) 작성·승인", desc: "들을 과목을 본교·UAM 양쪽에서 승인. 영어 강의 목록은 amupie.amu.edu.pl" },
     { id: "acceptance", title: "입학허가서 원본 받기", desc: "비자에 원본 필요: 우편 원본 또는 UAM이 대사관 e-Doręczenia로 직접 보낸 것. 교환학생·학비 면제 문구가 있어야 함" },
-    { id: "dorm", title: "기숙사 신청 → 입주 허가서 받기", desc: "비자의 거주지 증빙 서류로 씀" },
+    { id: "dorm", title: "기숙사 배정 확인 → 입주 허가서 받기", desc: "UAM 지원서에서 기숙사 희망을 함께 표시. 지원 절차가 끝나면 배정 여부를 알려 주고 입학허가서에도 적힘. 배정 보장 안 됨. 비자의 거주지 증빙으로 씀" },
   ]},
   { phase: "비자·출국 준비", items: [
     { id: "insurance", title: "보험 가입", desc: "해외 치료비 3만 유로 이상, 폴란드 체류 기간 전체 보장" },

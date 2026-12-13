@@ -1,0 +1,14 @@
+{
+  "name": "포즈난 교환학생 가이드",
+  "short_name": "포즈난",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e9e9ea",
+  "theme_color": "#e9e9ea",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

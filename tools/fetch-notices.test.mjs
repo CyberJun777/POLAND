@@ -1,4 +1,4 @@
-// 실행: node --test tools/
+// 실행: node --test tools/fetch-notices.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parseFeed, pickTranslation, excerpt } from "./fetch-notices.mjs";

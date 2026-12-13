@@ -361,6 +361,7 @@ const reviewLi = (r, del) => `<li><div class="txt"><a href="${esc(r.url)}" targe
   <small>${[r.src, r.date].filter(Boolean).map(esc).join(" · ")}${r.ad ? ' <span class="badge ad">협업</span>' : ""}</small>
   ${r.note ? `<small>${esc(r.note)}</small>` : ""}</div>${del != null ? `<button class="del" data-del="${del}" aria-label="${esc(r.title)} 삭제">×</button>` : "<span>↗</span>"}</li>`;
 function renderReviews() {
+  $("#jnu-tips").innerHTML = JNU_TIPS.map(([k, v]) => `<div class="pack-item step"><span><b>${esc(k)}</b><small>${esc(v)}</small></span></div>`).join("");
   $("#review-list").innerHTML = REVIEWS.map((g) => `<h2>${esc(g.group)}</h2><ul class="list">${g.items.map((r) => reviewLi(r)).join("")}</ul>`).join("");
   const mine = load("pg.reviews", []);
   $("#my-reviews").innerHTML = mine.length ? mine.map((r, i) => reviewLi(r, i)).join("") : `<li class="empty">찾은 글의 주소를 넣어 두세요</li>`;

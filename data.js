@@ -16,7 +16,7 @@ const PLACES = [
   // 기숙사 (UAM, 배정 전 후보)
   { id: "meteor", cat: "dorm", name: "DS Meteor", desc: "모라스코 캠퍼스 안, 2023년 개관", addr: "ul. Uniwersytetu Poznańskiego 9", lat: 52.4670361, lng: 16.9178368 },
   { id: "babilon", cat: "dorm", name: "DS Babilon", desc: "비노그라디", addr: "ul. Dożynkowa 9B", lat: 52.4264723, lng: 16.9246820 },
-  { id: "jagienka", cat: "dorm", name: "DS Jagienka · Zbyszko", desc: "학생 마을 (Osiedle Studenckie)", addr: "ul. Piątkowska 80", lat: 52.4282450, lng: 16.9167747 },
+  { id: "jagienka", cat: "dorm", name: "DS Jagienka · Zbyszko", desc: "제주대 선배들이 배정받은 곳 (야기엔카 2인실)", addr: "ul. Piątkowska 80", lat: 52.4282450, lng: 16.9167747 },
   { id: "hanka", cat: "dorm", name: "DS Hanka", desc: "시내", addr: "al. Niepodległości 26", lat: 52.4127402, lng: 16.9211913 },
 
   // 마트·식자재
@@ -114,6 +114,7 @@ const PACKING = {
   ],
   "한국 음식": [
     ["고추장 · 된장 소포장"], ["라면 몇 개", true], ["김"],
+    ["1인용 밥솥 (선배 추천)"], ["블록국 · 코인 육수 · 햇반 · 비빔장"], ["전기장판 (5월까지 쌀쌀)"],
   ],
 };
 
@@ -134,13 +135,15 @@ const STEPS = [
     { id: "insurance", title: "보험 가입", desc: "해외 치료비 3만 유로 이상, 폴란드 체류 기간 전체 보장" },
     { id: "flight", title: "왕복 항공권 예약", desc: "출발일 = 비자 신청서의 입국일 = 보험 시작일로 맞출 것" },
     { id: "funds", title: "재정 증빙 준비", desc: "신용카드 한도 증명서(우편본) 등. 부모님 보증이면 재정보증서 공증·아포스티유" },
-    { id: "visa-book", title: "e-Konsulat 방문 예약 · 신청서 작성", desc: "신청서 수정은 예약 취소 후 다시 작성해야 함" },
+    { id: "visa-book", title: "e-Konsulat 방문 예약 · 신청서 작성", desc: "예약 자리가 잘 안 나니 두 달 전에 잡을 것 (제주대 선배). 신청서 수정은 예약 취소 후 다시 작성" },
     { id: "visa-submit", title: "대사관에 비자 서류 제출", desc: "입국 최소 15일 전까지. 심사 평균 15일(최대 30일), 그동안 여권은 대사관에" },
     { id: "visa-get", title: "비자 붙은 여권 받기", desc: "예약 없이 방문. 월·화 15:30–16:00, 수·목 11:30–12:00" },
   ]},
   { phase: "도착 후", items: [
     { id: "move-in", title: "기숙사 입주", desc: "" },
-    { id: "orientation", title: "오리엔테이션 참석 · 학생증", desc: "UAM 국제교류처 안내 메일 확인" },
+    { id: "buddy", title: "버디 신청 (출국 전)", desc: "메일로 오는 링크로 신청. 공항 픽업·기숙사 서류·PESEL 발급을 도와줌" },
+    { id: "pesel", title: "PESEL 번호 발급", desc: "관공서는 폴란드어라 버디와 함께 가기" },
+    { id: "orientation", title: "오리엔테이션 · ESN 웰컴 위크", desc: "개강 첫 주. 친구 사귀기 좋고 ESN 카드 할인 혜택" },
     { id: "la-change", title: "학습계약서 변경 (필요하면)", desc: "수강 변경 기간 안에 본교·UAM 승인" },
   ]},
   { phase: "귀국 전", items: [
@@ -183,7 +186,31 @@ const VISA = {
 };
 
 // AMU 교환학생 후기 (2026-12 조사). 요약은 직접 쓴 한 줄. ad: 업체(숙소 플랫폼)와 협업했거나 업체가 홍보에 쓰는 글
+const JNU_BOARD = "https://intl.jejunu.ac.kr/intl/detachment/dispatchreview.htm?act=view&seq=";
+// 제주대 국제교류처 파견후기 게시판의 AMU 결과보고서에서 뽑은 공통점 (2025-1 두 편, 2025-2 한 편)
+const JNU_TIPS = [
+  ["기숙사", "세 명 모두 야기엔카(Jagienka, ul. Piątkowska 80) 2인실에 자동 배정. 제주대 파견생은 숙소비 면제. 층마다 공용 주방 2개·세탁기 1대(대기 있음), 방에 화장실·작은 냉장고. 와이파이 없음. 시설은 좋은 편이 아니라는 평"],
+  ["통학", "기숙사 → 모라스코 캠퍼스: 트램 10~15분 + 도보 5~10분. 트램 정류장·대형 마트·편의점 도보 3~5분"],
+  ["수강신청", "도착 후 전산 신청, 레벨테스트 없음. 실라버스 보고 종강 빠른 과목, 교환학생용 과목이 편하다는 조언"],
+  ["관광 수업", "관광경영학과 선배(2025-1): Tour Guiding(5 ECTS, 기말에 직접 가이드 투어), Responsible Travelers: English for Sustainable Tourism(4 ECTS, 추천), Communication in the Cross-Cultural Tourism(4 ECTS)"],
+  ["비자", "대사관 방문 예약 잡기가 어려우니 두 달 전에 예약하라는 조언. 받는 데 1~3주"],
+  ["버디", "출국 전 버디 신청 추천. 공항 픽업, 기숙사 서류, PESEL 번호, 택배 수령을 도와줌. 대부분 한국어과 학생. 관공서는 폴란드어라 버디가 필요"],
+  ["생활비", "마트 물가는 한국보다 싸고 외식은 비슷하거나 조금 비쌈. 외식 안 하면 월 50만 원 안팎, 식비 월 40만 원. 휴대폰은 Orange Flex eSIM"],
+  ["챙길 것", "1인용 밥솥, 블록국·코인 육수·햇반·비빔장 등 한식 재료, 전기장판, 상비약(현지 병원·보험 처리가 어려웠다는 경험)"],
+  ["학교생활", "개강 첫 주 ESN 웰컴 위크 꼭 참석. ESN 카드로 Ryanair 10% 할인·수하물 추가, FlixBus 할인. 휴일이 잦은데 따로 공지가 없어 학사 일정 확인 필요"],
+  ["퇴실", "청소·가구 상태 검사 후 보증금 반환 서류. 입주할 때 방 상태를 동영상으로 남겨 두라는 조언"],
+];
+
 const REVIEWS = [
+  { group: "제주대 선배 보고서 (국제교류처 게시판)", items: [
+    { title: "2025-2학기 결과보고서", url: JNU_BOARD + "268665", src: "제주대 국제교류처", date: "2026", note: "식품생명공학과. 야기엔카 2인실, 겨울 추위·일요일 휴무, 화학 계열 수업" },
+    { title: "2025-1학기 결과보고서 (관광경영학과)", url: JNU_BOARD + "260704", src: "제주대 국제교류처", date: "2025-07", note: "관광 수업 3과목 후기, 야기엔카, 생활비 월 50만 원 안팎" },
+    { title: "2025-1학기 결과보고서", url: JNU_BOARD + "260735", src: "제주대 국제교류처", date: "2025-07", note: "의학과. 비자 예약은 두 달 전에, 버디 도움, 챙겨갈 한식 재료" },
+    { title: "2025-1학기 도착보고서", url: JNU_BOARD + "260646", src: "제주대 국제교류처", date: "2025", note: "버디 픽업, 숙소비 면제, 첫 학기 수강 과목" },
+    { title: "2025-1학기 도착보고서", url: JNU_BOARD + "260621", src: "제주대 국제교류처", date: "2025", note: "" },
+    { title: "2023-1학기 보고서", url: JNU_BOARD + "251318", src: "제주대 국제교류처", date: "2023", note: "" },
+    { title: "2020-1학기 보고서 (4편)", url: JNU_BOARD + "251233", src: "제주대 국제교류처", date: "2020", note: "같은 학기 글이 251233~251236" },
+  ]},
   { group: "블로그 (한국어)", items: [
     { title: "폴란드 교환학생 #2 | AMU 포즈난 교환학생 플랫 구하기", url: "https://blog.naver.com/jha_113/224353253290", src: "네이버 블로그", date: "2026-07", note: "AMU 교환학생이 PepeHousing·Otodom·Citymate로 자취방 구하고 계약한 과정", ad: true },
     { title: "폴란드 교환학생 #2-번외편 | AMU 기숙사에 떨어졌다면", url: "https://blog.naver.com/jha_113/224359887644", src: "네이버 블로그", date: "2026-07", note: "기숙사 배정 못 받았을 때 포즈난에서 방 구하기", ad: true },

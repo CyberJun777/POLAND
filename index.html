@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>포즈난 교환학생 가이드</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+  <nav class="rail" aria-label="메뉴">
+    <span class="logo" aria-hidden="true">PL</span>
+    <a href="#home" title="홈"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><small>홈</small></a>
+    <a href="#phrases" title="폴란드어"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><small>폴란드어</small></a>
+    <a href="#map" title="지도"><svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z M9 4v14 M15 6v14"/></svg><small>지도</small></a>
+    <a href="#pack" title="짐"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2 M9 12l2 2 4-4"/></svg><small>짐</small></a>
+    <a href="#classes" title="수업"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18 M8 3v4 M16 3v4"/></svg><small>수업</small></a>
+  </nav>
+
+  <main class="panel">
+    <!-- 홈 -->
+    <section id="home" class="view">
+      <header class="head"><h1>포즈난 교환학생</h1><p>UAM 지리학부 · 모라스코 캠퍼스</p></header>
+      <div class="stats">
+        <div class="stat">
+          <span class="label">출국까지</span>
+          <span class="big" id="dday-num">–</span>
+          <label class="foot">출국일 <input type="date" id="dday-date"></label>
+        </div>
+        <a class="stat" href="#pack">
+          <span class="label">짐 챙김</span>
+          <span class="big"><span id="pack-num">0</span><small id="pack-total">/0</small></span>
+          <span class="badge" id="pack-pct">0%</span>
+        </a>
+        <a class="stat" href="#classes">
+          <span class="label">이번 학기 ECTS</span>
+          <span class="big" id="ects-num">0</span>
+          <span class="foot" id="class-count">등록한 과목 0개</span>
+        </a>
+      </div>
+      <h2>바로 가기</h2>
+      <div class="tiles">
+        <a href="#phrases" class="tile"><span>🗣</span><b>폴란드어</b><small>상황별 회화 · 발음</small></a>
+        <a href="#map" class="tile"><span>🗺</span><b>포즈난 지도</b><small>학교 · 기숙사 · 마트</small></a>
+        <a href="#pack" class="tile"><span>🧳</span><b>짐 체크리스트</b><small>카테고리별 체크</small></a>
+        <a href="#classes" class="tile"><span>📚</span><b>수업 정보</b><small>내 시간표 · 링크</small></a>
+      </div>
+    </section>
+
+    <!-- 폴란드어 -->
+    <section id="phrases" class="view">
+      <header class="head"><h1>폴란드어</h1><p>🔊를 눌러 발음을 들어 보세요</p></header>
+      <div id="units" class="tabs"></div>
+      <p id="voice-note" class="note" hidden>이 기기에 폴란드어 음성이 없어 기본 음성으로 읽습니다. 발음이 어색할 수 있습니다.</p>
+      <ul id="cards" class="cards"></ul>
+      <button id="quiz-start" class="btn">이 단원 퀴즈</button>
+      <div id="quiz" class="box" hidden></div>
+    </section>
+
+    <!-- 지도 -->
+    <section id="map" class="view">
+      <header class="head"><h1>포즈난 지도</h1><p>가까운 순서는 기준 위치에서 잰 직선거리입니다</p></header>
+      <div id="filters" class="tabs"></div>
+      <label class="row">기준 위치 <select id="base"></select></label>
+      <div id="leaflet"></div>
+      <ul id="near" class="list"></ul>
+      <p class="note">장소와 영업시간은 OpenStreetMap 자료입니다. 폴란드는 일요일에 큰 마트가 대부분 문을 닫으니 가기 전에 확인하세요.</p>
+    </section>
+
+    <!-- 짐 -->
+    <section id="pack" class="view">
+      <header class="head"><h1>짐 체크리스트</h1><p id="pack-count"></p></header>
+      <div class="progress"><div id="pack-bar"></div></div>
+      <form id="pack-add" class="row">
+        <select id="pack-cat" aria-label="카테고리"></select>
+        <input id="pack-text" placeholder="항목 추가" required>
+        <button class="btn">추가</button>
+      </form>
+      <div id="pack-list"></div>
+      <button id="pack-reset" class="btn ghost">기본 목록으로 되돌리기</button>
+    </section>
+
+    <!-- 수업 -->
+    <section id="classes" class="view">
+      <header class="head"><h1>수업 정보</h1><p>과목을 넣으면 요일별 시간표가 됩니다</p></header>
+      <div id="timetable"></div>
+      <details class="box">
+        <summary>과목 추가</summary>
+        <form id="class-add" class="form">
+          <input name="name" placeholder="과목명" required>
+          <div class="row">
+            <select name="day" aria-label="요일">
+              <option value="1">월</option><option value="2">화</option><option value="3">수</option>
+              <option value="4">목</option><option value="5">금</option>
+            </select>
+            <input name="start" type="time" required aria-label="시작">
+            <input name="end" type="time" required aria-label="끝">
+          </div>
+          <input name="room" placeholder="강의실 (예: 113)">
+          <select name="building" aria-label="건물"></select>
+          <input name="teacher" placeholder="교수">
+          <input name="ects" type="number" min="0" step="0.5" placeholder="ECTS 학점">
+          <button class="btn">저장</button>
+        </form>
+      </details>
+      <h2>링크</h2>
+      <ul id="links" class="list"></ul>
+    </section>
+  </main>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

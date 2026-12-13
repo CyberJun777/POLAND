@@ -214,6 +214,20 @@ const REVIEWS = [
       ["연락", "zbij@amu.edu.pl · +48 61 829 30 51"],
       ["확인 안 됨", "룸메이트 배정 방식(남녀), 와이파이, 보증금. 배정 통보 뒤 기숙사에 물어볼 것"],
     ]},
+    { title: "기숙사 공식 사진첩: 방·욕실·주방·세탁실", url: "https://zbyszkouam.web.amu.edu.pl/galeria/", src: "야기엔카·즈비슈코 기숙사 홈페이지", date: "2024~2026", note: "기숙사가 직접 올린 2인실, 방 욕실, 공용 주방, 세탁실 사진",
+      gallery: [
+        ["https://zbyszkouam.web.amu.edu.pl/wp-content/uploads/2024/04/IMG20240222130117-1.jpg", "2인실"],
+        ["https://zbyszkouam.web.amu.edu.pl/wp-content/uploads/2024/02/IMG20240222130112-768x1024.jpg", "2인실 (입구 쪽)"],
+        ["https://zbyszkouam.web.amu.edu.pl/wp-content/uploads/2024/04/IMG20240222130043-edited-683x1024.jpg", "방 욕실"],
+        ["https://zbyszkouam.web.amu.edu.pl/wp-content/uploads/2024/02/IMG20240222110810-768x1024.jpg", "공용 주방"],
+        ["https://zbyszkouam.web.amu.edu.pl/wp-content/uploads/2024/02/IMG20240222111447-768x1024.jpg", "공용 주방"],
+        ["https://zbyszkouam.web.amu.edu.pl/wp-content/uploads/2025/12/IMG_20251211_115059-574x1024.jpg", "세탁실"],
+        ["https://zbyszkouam.web.amu.edu.pl/wp-content/uploads/2025/12/IMG_20251211_113806-576x1024.jpg", "스터디룸"],
+        ["https://zbyszkouam.web.amu.edu.pl/wp-content/uploads/2025/12/IMG_20251211_120347-300x169.jpg", "야기엔카 조용한 방"],
+        ["https://zbyszkouam.web.amu.edu.pl/wp-content/uploads/2026/03/sil_01-300x173.jpg", "헬스장"],
+      ], detail: [
+      ["더 보기", "기숙사 인스타그램 @osjagienkaizbyszko, 입주 문의 jagienkauam@amu.edu.pl"],
+    ]},
     { title: "야기엔카 새 휴게 공간 개관 (사진 6장)", url: "https://amu.edu.pl/en/news-and-events/news/new-student-space-in-jagienka-dormitory?SQ_PAINT_LAYOUT_NAME=gallery", src: "AMU 뉴스", date: "2025-04",
       note: "게임·책·음악·탁구가 있는 학생 휴게실이 생겼고 매일 열림", img: "https://amu.edu.pl/__data/assets/image/0034/595339/varieties/h600.jpg", detail: [
       ["내용", "2025년 4월 야기엔카에 학생 휴게 클럽이 열림. 보드게임, 책, 음악, 탁구"],

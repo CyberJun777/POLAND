@@ -355,4 +355,27 @@ $("#cal-list").addEventListener("click", (e) => {
   const ev = load("pg.events", []); ev.splice(i, 1); save("pg.events", ev); renderCal();
 });
 
-renderUnits(); renderPack(); renderClasses(); renderVisa(); route();
+/* ── 후기 ── */
+const isWeb = (u) => /^https?:\/\//i.test(u);
+const reviewLi = (r, del) => `<li><div class="txt"><a href="${esc(r.url)}" target="_blank" rel="noopener"><b>${esc(r.title)}</b></a>
+  <small>${[r.src, r.date].filter(Boolean).map(esc).join(" · ")}${r.ad ? ' <span class="badge ad">협업</span>' : ""}</small>
+  ${r.note ? `<small>${esc(r.note)}</small>` : ""}</div>${del != null ? `<button class="del" data-del="${del}" aria-label="${esc(r.title)} 삭제">×</button>` : "<span>↗</span>"}</li>`;
+function renderReviews() {
+  $("#review-list").innerHTML = REVIEWS.map((g) => `<h2>${esc(g.group)}</h2><ul class="list">${g.items.map((r) => reviewLi(r)).join("")}</ul>`).join("");
+  const mine = load("pg.reviews", []);
+  $("#my-reviews").innerHTML = mine.length ? mine.map((r, i) => reviewLi(r, i)).join("") : `<li class="empty">찾은 글의 주소를 넣어 두세요</li>`;
+  $("#review-search").innerHTML = REVIEW_SEARCH.map(([t, u]) => `<li><div class="txt"><a href="${u}" target="_blank" rel="noopener">${esc(t)}</a></div><span>↗</span></li>`).join("");
+}
+$("#review-add").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const r = Object.fromEntries(new FormData(e.target));
+  if (!isWeb(r.url)) return alert("http:// 또는 https:// 로 시작하는 주소를 넣어 주세요.");
+  save("pg.reviews", [...load("pg.reviews", []), { title: r.title.trim(), url: r.url.trim(), note: r.note.trim(), src: "내가 추가" }]);
+  e.target.reset(); renderReviews();
+});
+$("#my-reviews").addEventListener("click", (e) => {
+  const i = e.target.dataset.del; if (i == null) return;
+  const mine = load("pg.reviews", []); mine.splice(i, 1); save("pg.reviews", mine); renderReviews();
+});
+
+renderUnits(); renderPack(); renderClasses(); renderVisa(); renderReviews(); route();

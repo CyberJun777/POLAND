@@ -156,6 +156,9 @@ input:focus, select:focus { outline: 2px solid #d0d0d5; outline-offset: 0; }
 .list li.empty { cursor: default; color: var(--muted); font-size: .9rem; }
 .list .del { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 1.1rem; }
 .note a { color: inherit; }
+.list li .txt a { text-decoration: none; }
+.list li .txt a:hover b { text-decoration: underline; }
+.badge.ad { background: #f1efe9; color: #8a7a52; font-size: .7rem; padding: 0 6px; }
 
 /* 캘린더 */
 .cal-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
@@ -187,7 +190,7 @@ input:focus, select:focus { outline: 2px solid #d0d0d5; outline-offset: 0; }
   .rail .logo { display: none; }
   .rail a { width: auto; height: auto; flex: 1; padding: 6px 0; gap: 2px; }
   .rail a small { display: block; font-size: .65rem; color: #fff; }
-  .rail { gap: 0; padding: 6px 2px; }
+  .rail { gap: 0; padding: 6px 2px; left: 6px; right: 6px; }
   .rail a small { font-size: .6rem; }
   .cal-day { min-height: 52px; padding: 4px; }
   .ev { font-size: 0; padding: 0; height: 5px; border-radius: 3px; background: var(--muted); }

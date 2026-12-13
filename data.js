@@ -182,6 +182,30 @@ const VISA = {
   ],
 };
 
+// AMU 교환학생 후기 (2026-12 조사). 요약은 직접 쓴 한 줄. ad: 업체(숙소 플랫폼)와 협업했거나 업체가 홍보에 쓰는 글
+const REVIEWS = [
+  { group: "블로그 (한국어)", items: [
+    { title: "폴란드 교환학생 #2 | AMU 포즈난 교환학생 플랫 구하기", url: "https://blog.naver.com/jha_113/224353253290", src: "네이버 블로그", date: "2026-07", note: "AMU 교환학생이 PepeHousing·Otodom·Citymate로 자취방 구하고 계약한 과정", ad: true },
+    { title: "폴란드 교환학생 #2-번외편 | AMU 기숙사에 떨어졌다면", url: "https://blog.naver.com/jha_113/224359887644", src: "네이버 블로그", date: "2026-07", note: "기숙사 배정 못 받았을 때 포즈난에서 방 구하기", ad: true },
+    { title: "[폴란드 유학노트 #2] 기숙사 광탈… 자취방 월세 계약까지", url: "https://polskonote.tistory.com/2", src: "티스토리 (네이버에도 같은 글)", date: "2026-08", note: "기숙사 탈락 후 포즈난 숙소 플랫폼 비교·계약 후기", ad: true },
+    { title: "[포즈난 기행] 폴란드의 연고대급 대학 탐방", url: "https://brunch.co.kr/@7dc6946958bd423/125", src: "브런치", date: "2026-06", note: "다른 학교 교환학생이 AMU 캠퍼스를 둘러본 여행기. 시내 캠퍼스와 북쪽 모라스코 캠퍼스가 멀다는 점" },
+  ]},
+  { group: "영상", items: [
+    { title: "교환학생, 어디까지 알고 있니? (KNU-AMU 교환학생 인터뷰)", url: "https://www.youtube.com/watch?v=79exeIX4Z8E", src: "YouTube", note: "AMU에 다녀온 한국 학생 인터뷰" },
+    { title: "KNU Global Learning Story 해외파견 최우수상 (AMU 파견)", url: "https://www.youtube.com/watch?v=EGXQPb5EHZU", src: "YouTube", note: "AMU 한 학기 정착 과정과 학교생활 영상" },
+  ]},
+  { group: "외국 학생 후기 (독일어)", items: [
+    { title: "Poznań 2022/23 (법학부)", url: "https://www.uni-potsdam.de/de/international/outgoing/studium/stories-of-exchange-studium/polen/poznan-2022/23", src: "포츠담대", note: "지인 통해 셰어하우스, 학기 단위 학생 교통권이 싸다" },
+    { title: "Poznań 2022/23 (문화학)", url: "https://www.uni-potsdam.de/de/international/outgoing/studium/stories-of-exchange-studium/polen/poznan-2022/23-2", src: "포츠담대", note: "학업 분위기 좋음, ESN 환영 행사가 많다" },
+    { title: "Poznań 2023/24", url: "https://www.uni-potsdam.de/de/international/outgoing/studium/stories-of-exchange-studium/polen/poznan-2023/24-2", src: "포츠담대", note: "" },
+  ]},
+];
+const REVIEW_SEARCH = [
+  ["네이버 블로그에서 ‘포즈난 교환학생’", "https://search.naver.com/search.naver?where=blog&query=" + encodeURIComponent("포즈난 교환학생")],
+  ["네이버 블로그에서 ‘아담 미츠키에비치 교환’", "https://search.naver.com/search.naver?where=blog&query=" + encodeURIComponent("아담 미츠키에비치 교환학생")],
+  ["유튜브에서 ‘Poznan exchange’", "https://www.youtube.com/results?search_query=" + encodeURIComponent("AMU Poznan exchange student")],
+];
+
 const LINKS = [
   ["UAM 국제교류 (International Relations Office)", "https://amu.edu.pl/en"],
   ["지리학부 (WNGiG)", "https://wngig.amu.edu.pl"],

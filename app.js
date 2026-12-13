@@ -359,6 +359,7 @@ $("#cal-list").addEventListener("click", (e) => {
 const isWeb = (u) => /^https?:\/\//i.test(u);
 const reviewDetail = (r) => `<li class="report"><details><summary><div class="txt"><b>${esc(r.title)}</b>
   <small>${[r.src, r.date].filter(Boolean).map(esc).join(" · ")}${r.ad ? ' <span class="badge ad">협업</span>' : ""}</small><small>${esc(r.note)}</small></div><span class="chev">▾</span></summary>
+  ${r.img ? `<img class="shot" src="${esc(r.img)}" alt="${esc(r.title)} 사진" loading="lazy" referrerpolicy="no-referrer">` : ""}
   <dl>${r.detail.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
   <a class="orig" href="${esc(r.url)}" target="_blank" rel="noopener">원문 보기 (${esc(r.src)}) ↗</a></details></li>`;
 const reviewLi = (r, del) => r.detail ? reviewDetail(r) : `<li><div class="txt"><a href="${esc(r.url)}" target="_blank" rel="noopener"><b>${esc(r.title)}</b></a>

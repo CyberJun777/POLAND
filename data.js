@@ -202,6 +202,34 @@ const JNU_TIPS = [
 ];
 
 const REVIEWS = [
+  { group: "야기엔카 기숙사 (제주대 선배들이 배정받은 곳)", items: [
+    { title: "Zbyszko & Jagienka 공식 안내", url: "https://amu.edu.pl/en/education/amu-dormitories/zbyszko-and-jagienka", src: "AMU 공식", date: "2026 확인", note: "방 크기, 월세, 시설, 교통. 건물 사진 1장",
+      img: "https://amu.edu.pl/__data/assets/image/0020/270542/Poznan_DS_Zbyszko_i_Jagienka.JPG", detail: [
+      ["건물", "1962년 지음, 야기엔카는 2010년 전면 개조. 186실, 1인실·2인실 모두 약 20㎡. 엘리베이터 3대"],
+      ["방", "모든 방에 욕실과 작은 냉장고. 간이 주방 딸린 방은 8실뿐"],
+      ["공용", "공용 주방(3구 전기레인지, 오븐이나 전자레인지). 건조기와 스터디룸은 2개 층마다 하나. 두 건물 공용 헬스장, 자전거 주차장"],
+      ["월세", "2인실 1인당 750zł, 1인실 990zł (제주대 파견생은 지금까지 면제)"],
+      ["교통", "트램 12·14·15·16번, 버스 182·190·193번. 시내까지 약 20분, Poznań Plaza 쇼핑몰은 트램 3분"],
+      ["주변", "바로 앞 Biedronka 마트와 택배 보관함"],
+      ["연락", "zbij@amu.edu.pl · +48 61 829 30 51"],
+      ["확인 안 됨", "룸메이트 배정 방식(남녀), 와이파이, 보증금. 배정 통보 뒤 기숙사에 물어볼 것"],
+    ]},
+    { title: "야기엔카 새 휴게 공간 개관 (사진 6장)", url: "https://amu.edu.pl/en/news-and-events/news/new-student-space-in-jagienka-dormitory?SQ_PAINT_LAYOUT_NAME=gallery", src: "AMU 뉴스", date: "2025-04",
+      note: "게임·책·음악·탁구가 있는 학생 휴게실이 생겼고 매일 열림", img: "https://amu.edu.pl/__data/assets/image/0034/595339/varieties/h600.jpg", detail: [
+      ["내용", "2025년 4월 야기엔카에 학생 휴게 클럽이 열림. 보드게임, 책, 음악, 탁구"],
+    ]},
+    { title: "Dom Studencki Jagienka 정보·후기", url: "https://www.otouczelnie.pl/akademik/ID-1897fd/Akademiki-Uniwersytetu-im-Adama-Mickiewicza-w-Poznaniu/ID-29b650/Dom-Studencki-Jagienka", src: "otouczelnie.pl (폴란드어)", note: "기숙사 시설 목록과 학생 후기", detail: [
+      ["후기 요지", "깨끗하고 방마다 욕실이 있다는 평. 행정실 직원이 영어를 잘 못하고, 두 건물 사이 파티 소음이 있다는 불만도 있음"],
+    ]},
+    { title: "Accommodation in Poznan", url: "https://erasmusu.com/en/erasmus-poznan/erasmus-blog/accommodation-in-poznan-550046", src: "Erasmusu 블로그 (영어)", note: "에라스무스 학생의 포즈난 숙소 비교 글", detail: [
+      ["야기엔카", "가장 좋은 기숙사 중 하나로, 안은 호텔 같다는 평"],
+    ]},
+    { title: "제주대 선배들의 야기엔카 이야기", url: "#reviews", src: "이 사이트", note: "아래 제주대 선배 보고서에서", detail: [
+      ["2023·2025", "선배 네 명 모두 야기엔카 2인실 자동 배정, 숙소비 면제"],
+      ["불편", "와이파이 없음, 층마다 세탁기 1대, 건조기 부족, 시설은 좋은 편 아님"],
+      ["팁", "입주 때 방 상태 동영상, 보증금은 Revolut로, 1인용 밥솥·전기장판"],
+    ]},
+  ]},
   { group: "제주대 선배 보고서 (국제교류처 게시판)", items: [
     { title: "2025-1학기 결과보고서 (관광경영학과)", url: JNU_BOARD + "260704", src: "제주대 국제교류처", date: "2025-07", note: "관광 수업 3과목 후기, 야기엔카, 생활비 월 50만 원 안팎", detail: [
       ["기간", "2025-02-20 ~ 2025-06-11 (1학기)"],

@@ -11,6 +11,8 @@ function route() {
   document.querySelectorAll(".view").forEach((v) => v.classList.toggle("on", v.id === name));
   document.querySelectorAll(".rail a").forEach((a) => a.classList.toggle("on", a.hash === "#" + name));
   if (name === "home") renderHome();
+  if (name === "prep") renderSteps();
+  if (name === "calendar") renderCal();
   if (name === "map") showMap(arg);
   window.scrollTo(0, 0);
 }
@@ -34,7 +36,17 @@ function renderHome() {
   const cls = load("pg.classes", []);
   $("#ects-num").textContent = cls.reduce((s, c) => s + (Number(c.ects) || 0), 0);
   $("#class-count").textContent = `등록한 과목 ${cls.length}개`;
+
+  const today = isoDate(new Date());
+  const next = allEvents().filter((e) => e.date >= today && !e.done).slice(0, 4);
+  $("#upcoming").innerHTML = next.length
+    ? next.map((e) => `<li data-date="${e.date}"><span>${KIND[e.kind]}</span><div class="txt"><b>${esc(e.title)}</b><small>${fmtDate(e.date)}</small></div><span class="dist">${dLabel(e.date)}</span></li>`).join("")
+    : `<li class="empty">출국일이나 절차 마감일을 넣으면 여기에 보입니다</li>`;
 }
+$("#upcoming").addEventListener("click", (e) => {
+  const d = e.target.closest("[data-date]")?.dataset.date; if (!d) return;
+  calMonth = new Date(d + "T00:00"); calDay = d; location.hash = "calendar";
+});
 $("#dday-date").addEventListener("change", (e) => { save("pg.dday", e.target.value); renderHome(); });
 
 /* ── 폴란드어 ── */
@@ -232,4 +244,115 @@ $("#timetable").addEventListener("click", (e) => {
 });
 $("#links").innerHTML = LINKS.map(([t, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(t)} ↗</a></li>`).join("");
 
-renderUnits(); renderPack(); renderClasses(); route();
+/* ── 날짜 공통 ── */
+const isoDate = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const fmtDate = (s) => { const d = new Date(s + "T00:00"); return `${d.getMonth() + 1}월 ${d.getDate()}일 (${"일월화수목금토"[d.getDay()]})`; };
+function dLabel(s) {
+  const n = Math.round((new Date(s + "T00:00") - new Date(isoDate(new Date()) + "T00:00")) / 864e5);
+  return n === 0 ? "오늘" : n > 0 ? "D-" + n : "D+" + -n;
+}
+const KIND = { dday: "✈️", step: "📋", mine: "📌" };
+
+// 캘린더에 뜨는 것: 출국일 + 마감일 넣은 절차 + 내 일정
+function allEvents() {
+  const out = [];
+  const dday = load("pg.dday", "");
+  if (dday) out.push({ date: dday, title: "출국", kind: "dday" });
+  const st = load("pg.steps", {});
+  for (const ph of STEPS) for (const s of ph.items) if (st[s.id]?.due) out.push({ date: st[s.id].due, title: s.title, kind: "step", done: !!st[s.id].done });
+  load("pg.events", []).forEach((e, i) => out.push({ ...e, kind: "mine", i }));
+  return out.sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/* ── 절차 ── */
+function renderSteps() {
+  const st = load("pg.steps", {});
+  const all = STEPS.flatMap((p) => p.items);
+  const done = all.filter((s) => st[s.id]?.done).length;
+  $("#steps-bar").style.width = (done / all.length) * 100 + "%";
+  $("#steps-count").textContent = `${all.length}단계 중 ${done}단계 완료`;
+  $("#steps").innerHTML = STEPS.map((ph) => `<div class="pack-cat"><h3>${esc(ph.phase)} <small>${ph.items.filter((s) => st[s.id]?.done).length}/${ph.items.length}</small></h3>
+    ${ph.items.map((s) => `<div class="pack-item step">
+      <label><input type="checkbox" data-step="${s.id}" ${st[s.id]?.done ? "checked" : ""}><span><b>${esc(s.title)}</b>${s.desc ? `<small>${esc(s.desc)}</small>` : ""}</span></label>
+      <input type="date" class="due" data-due="${s.id}" value="${esc(st[s.id]?.due || "")}" aria-label="${esc(s.title)} 마감일">
+    </div>`).join("")}</div>`).join("");
+}
+function setStep(id, patch) { const st = load("pg.steps", {}); st[id] = { ...st[id], ...patch }; save("pg.steps", st); renderSteps(); }
+$("#steps").addEventListener("change", (e) => {
+  if (e.target.dataset.step) setStep(e.target.dataset.step, { done: e.target.checked });
+  if (e.target.dataset.due) setStep(e.target.dataset.due, { due: e.target.value });
+});
+$("#prep-tabs").addEventListener("click", (e) => {
+  const pane = e.target.dataset.pane; if (!pane) return;
+  $("#prep-tabs").querySelectorAll(".tab").forEach((t) => t.classList.toggle("on", t === e.target));
+  $("#steps-pane").hidden = pane !== "steps-pane";
+  $("#visa-pane").hidden = pane !== "visa-pane";
+});
+
+/* ── 비자 ── */
+function renderVisa() {
+  $("#visa-fee").innerHTML = `${VISA.fee.toLocaleString("ko-KR")}<small>원</small>`;
+  const days = Math.max(0, Number($("#funds-days").value) || 0);
+  $("#funds-pln").innerHTML = `${(days * VISA.dailyPln).toLocaleString("ko-KR")}<small> PLN</small>`;
+  $("#visa-steps").innerHTML = VISA.steps.map((s) => `<li>${esc(s)}</li>`).join("");
+  const got = load("pg.visaDocs", []);
+  $("#visa-docs").innerHTML = `<h3>서류 <small>${got.filter(Boolean).length}/${VISA.docs.length}</small></h3>` +
+    VISA.docs.map(([t, d], i) => `<div class="pack-item step"><label><input type="checkbox" data-doc="${i}" ${got[i] ? "checked" : ""}>
+      <span><b>${i + 1}. ${esc(t)}</b><small>${esc(d)}</small></span></label></div>`).join("");
+  $("#visa-src").innerHTML = `주한 폴란드 대사관 「유학 목적 폴란드 내셔널 비자 체크리스트」 ${VISA.checkedAt} 기준. 바뀔 수 있으니 신청 전에
+    <a href="${VISA.page}" target="_blank" rel="noopener">대사관 페이지</a>에서 최신본을 확인하세요. ·
+    <a href="${VISA.book}" target="_blank" rel="noopener">e-Konsulat 예약</a>`;
+}
+$("#funds-days").addEventListener("input", renderVisa);
+$("#visa-docs").addEventListener("change", (e) => {
+  const i = e.target.dataset.doc; if (i == null) return;
+  const got = load("pg.visaDocs", []); got[i] = e.target.checked; save("pg.visaDocs", got); renderVisa();
+});
+
+/* ── 캘린더 ── */
+let calMonth = new Date(), calDay = null;
+function renderCal() {
+  const y = calMonth.getFullYear(), m = calMonth.getMonth();
+  $("#cal-title").textContent = `${y}년 ${m + 1}월`;
+  const events = allEvents();
+  const byDate = {};
+  for (const e of events) (byDate[e.date] ||= []).push(e);
+  const first = new Date(y, m, 1), startPad = (first.getDay() + 6) % 7; // 월요일 시작
+  const days = new Date(y, m + 1, 0).getDate(), today = isoDate(new Date());
+  let html = "월화수목금토일".split("").map((d) => `<div class="cal-dow">${d}</div>`).join("");
+  html += "<div></div>".repeat(startPad);
+  for (let d = 1; d <= days; d++) {
+    const iso = isoDate(new Date(y, m, d)), evs = byDate[iso] || [];
+    html += `<button class="cal-day ${iso === today ? "today" : ""} ${iso === calDay ? "sel" : ""}" data-date="${iso}">
+      <span>${d}</span>${evs.slice(0, 3).map((e) => `<i class="ev ${e.kind} ${e.done ? "done" : ""}">${esc(e.title)}</i>`).join("")}${evs.length > 3 ? `<i class="ev more">+${evs.length - 3}</i>` : ""}</button>`;
+  }
+  $("#cal-grid").innerHTML = html;
+
+  const prefix = `${y}-${String(m + 1).padStart(2, "0")}`;
+  const list = calDay ? byDate[calDay] || [] : events.filter((e) => e.date.startsWith(prefix));
+  $("#cal-day-title").textContent = calDay ? fmtDate(calDay) : "이번 달 일정";
+  $("#cal-list").innerHTML = list.length ? list.map((e) => `<li><span>${KIND[e.kind]}</span>
+    <div class="txt"><b>${esc(e.title)}</b><small>${fmtDate(e.date)}${e.kind === "step" ? " · 절차 마감일 (절차·비자에서 바꿈)" : ""}</small></div>
+    ${e.kind === "mine" ? `<button class="del" data-del="${e.i}" aria-label="${esc(e.title)} 삭제">×</button>` : `<span class="dist">${dLabel(e.date)}</span>`}</li>`).join("")
+    : `<li class="empty">일정이 없습니다</li>`;
+  if (calDay) $("#event-add [name=date]").value = calDay;
+}
+$("#cal-grid").addEventListener("click", (e) => {
+  const d = e.target.closest("[data-date]")?.dataset.date; if (!d) return;
+  calDay = calDay === d ? null : d; renderCal();
+});
+$("#cal-prev").addEventListener("click", () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1); calDay = null; renderCal(); });
+$("#cal-next").addEventListener("click", () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1); calDay = null; renderCal(); });
+$("#cal-today").addEventListener("click", () => { calMonth = new Date(); calDay = isoDate(new Date()); renderCal(); });
+$("#event-add").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const { date, title } = Object.fromEntries(new FormData(e.target));
+  save("pg.events", [...load("pg.events", []), { date, title: title.trim() }]);
+  calMonth = new Date(date + "T00:00"); calDay = date; e.target.title.value = ""; renderCal();
+});
+$("#cal-list").addEventListener("click", (e) => {
+  const i = e.target.dataset.del; if (i == null) return;
+  const ev = load("pg.events", []); ev.splice(i, 1); save("pg.events", ev); renderCal();
+});
+
+renderUnits(); renderPack(); renderClasses(); renderVisa(); route();

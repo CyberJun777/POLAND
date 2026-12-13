@@ -13,10 +13,12 @@
   <nav class="rail" aria-label="메뉴">
     <span class="logo" aria-hidden="true">PL</span>
     <a href="#home" title="홈"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><small>홈</small></a>
+    <a href="#prep" title="절차·비자"><svg viewBox="0 0 24 24"><path d="M9 6h11 M9 12h11 M9 18h11 M4 6l1 1 2-2 M4 12l1 1 2-2 M4 18l1 1 2-2"/></svg><small>준비</small></a>
+    <a href="#calendar" title="캘린더"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18 M8 3v4 M16 3v4 M8 14h2 M14 14h2 M8 17h2"/></svg><small>캘린더</small></a>
     <a href="#phrases" title="폴란드어"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><small>폴란드어</small></a>
     <a href="#map" title="지도"><svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z M9 4v14 M15 6v14"/></svg><small>지도</small></a>
     <a href="#pack" title="짐"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2 M9 12l2 2 4-4"/></svg><small>짐</small></a>
-    <a href="#classes" title="수업"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18 M8 3v4 M16 3v4"/></svg><small>수업</small></a>
+    <a href="#classes" title="수업"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z M4 21V5 M19 19v2H6"/></svg><small>수업</small></a>
   </nav>
 
   <main class="panel">
@@ -40,13 +42,73 @@
           <span class="foot" id="class-count">등록한 과목 0개</span>
         </a>
       </div>
+      <h2>다가오는 일정</h2>
+      <ul id="upcoming" class="list"></ul>
       <h2>바로 가기</h2>
       <div class="tiles">
+        <a href="#prep" class="tile"><span>📋</span><b>절차 · 비자</b><small>단계별 할 일 · 비자 서류</small></a>
+        <a href="#calendar" class="tile"><span>📅</span><b>캘린더</b><small>마감일 · 내 일정</small></a>
         <a href="#phrases" class="tile"><span>🗣</span><b>폴란드어</b><small>상황별 회화 · 발음</small></a>
         <a href="#map" class="tile"><span>🗺</span><b>포즈난 지도</b><small>학교 · 기숙사 · 마트</small></a>
         <a href="#pack" class="tile"><span>🧳</span><b>짐 체크리스트</b><small>카테고리별 체크</small></a>
         <a href="#classes" class="tile"><span>📚</span><b>수업 정보</b><small>내 시간표 · 링크</small></a>
       </div>
+    </section>
+
+    <!-- 절차·비자 -->
+    <section id="prep" class="view">
+      <header class="head"><h1>절차 · 비자</h1><p id="steps-count"></p></header>
+      <div class="tabs" id="prep-tabs">
+        <button class="tab on" data-pane="steps-pane">교환학생 절차</button>
+        <button class="tab" data-pane="visa-pane">비자 (국가비자 D)</button>
+      </div>
+      <div id="steps-pane">
+        <div class="progress"><div id="steps-bar"></div></div>
+        <p class="note">단계에 마감일을 넣으면 캘린더와 홈에 뜹니다.</p>
+        <div id="steps"></div>
+      </div>
+      <div id="visa-pane" hidden>
+        <div class="stats">
+          <div class="stat"><span class="label">비자 수수료</span><span class="big" id="visa-fee"></span><span class="foot">대사관에서 현금만 · 환불 안 됨</span></div>
+          <div class="stat">
+            <span class="label">재정 증빙 최소 생활비</span>
+            <span class="big" id="funds-pln"></span>
+            <label class="foot">체류 <input type="number" id="funds-days" min="1" value="150" style="width:70px"> 일 × 하루 70 PLN, 숙소비 별도</label>
+          </div>
+          <div class="stat"><span class="label">신청 마감</span><span class="big">15<small>일 전</small></span><span class="foot">폴란드 입국일 기준 · 심사 평균 15일</span></div>
+        </div>
+        <h2>단계</h2>
+        <ol id="visa-steps" class="steps-ol"></ol>
+        <h2>필요 서류 <small class="note">제출할 때 이 순서대로</small></h2>
+        <div id="visa-docs" class="pack-cat"></div>
+        <h2>그 밖에 드는 돈</h2>
+        <ul class="list plain">
+          <li>보험료: 3만 유로 이상 보장, 체류 기간 전체 (보험사마다 다름)</li>
+          <li>왕복 항공권</li>
+          <li>부모님이 재정 보증하면: 재정보증서 서명 공증 + 아포스티유 비용 (공증 사무소에 확인)</li>
+          <li>여권 사진</li>
+        </ul>
+        <p class="note" id="visa-src"></p>
+      </div>
+    </section>
+
+    <!-- 캘린더 -->
+    <section id="calendar" class="view">
+      <header class="head"><h1>캘린더</h1><p>출국일, 절차 마감일, 내가 넣은 일정이 함께 보입니다</p></header>
+      <div class="cal-head">
+        <button class="btn ghost-sm" id="cal-prev" aria-label="이전 달">‹</button>
+        <b id="cal-title"></b>
+        <button class="btn ghost-sm" id="cal-next" aria-label="다음 달">›</button>
+        <button class="btn ghost-sm" id="cal-today">오늘</button>
+      </div>
+      <div id="cal-grid" class="cal"></div>
+      <form id="event-add" class="row">
+        <input type="date" name="date" required aria-label="날짜">
+        <input name="title" placeholder="일정 (예: 기숙사 신청 마감)" required>
+        <button class="btn">추가</button>
+      </form>
+      <h2 id="cal-day-title">이번 달 일정</h2>
+      <ul id="cal-list" class="list"></ul>
     </section>
 
     <!-- 폴란드어 -->

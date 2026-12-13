@@ -142,6 +142,40 @@ input:focus, select:focus { outline: 2px solid #d0d0d5; outline-offset: 0; }
 .class .acts { display: flex; gap: 8px; margin-top: 4px; }
 .class .acts a, .class .acts button { font-size: .75rem; color: var(--muted); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
 
+/* 절차·비자 */
+#steps-bar { height: 100%; background: var(--accent); width: 0; transition: width .3s; }
+.pack-item.step span b { display: block; font-weight: 500; }
+.pack-item.step span small { display: block; color: var(--muted); font-size: .8rem; text-decoration: none; }
+.pack-item.step input:checked + span b { text-decoration: line-through; color: var(--muted); }
+.pack-item.step input:checked + span { text-decoration: none; }
+.pack-item .due { width: 140px; padding: 4px 8px; font-size: .8rem; color: var(--muted); }
+.steps-ol { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 6px; }
+.steps-ol li { counter-increment: s; display: flex; gap: 12px; align-items: baseline; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: .92rem; }
+.steps-ol li::before { content: counter(s); flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; background: var(--rail); color: #fff; font-size: .75rem; font-weight: 600; }
+.list.plain li { cursor: default; font-size: .92rem; }
+.list li.empty { cursor: default; color: var(--muted); font-size: .9rem; }
+.list .del { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 1.1rem; }
+.note a { color: inherit; }
+
+/* 캘린더 */
+.cal-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.cal-head b { font-size: 1.05rem; font-weight: 600; min-width: 110px; text-align: center; }
+.btn.ghost-sm { background: var(--card); color: var(--ink); border: 1px solid var(--line); padding: 5px 11px; }
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-dow { font-size: .75rem; color: var(--muted); text-align: center; padding: 4px 0; }
+.cal-day {
+  display: flex; flex-direction: column; align-items: stretch; gap: 2px; min-height: 84px; min-width: 0; padding: 6px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px; font: inherit; text-align: left; cursor: pointer;
+}
+.cal-day span { font-size: .8rem; color: var(--muted); }
+.cal-day.today span { color: #fff; background: var(--rail); border-radius: 6px; align-self: flex-start; padding: 0 6px; }
+.cal-day.sel { border-color: var(--ink); }
+.ev { font-style: normal; font-size: .7rem; border-radius: 5px; padding: 1px 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: var(--panel); }
+.ev.dday { background: var(--rail); color: #fff; }
+.ev.step { background: var(--accent-soft); color: var(--accent); }
+.ev.done { text-decoration: line-through; opacity: .6; }
+.ev.more { background: none; color: var(--muted); }
+
 /* 모바일: 레일은 아래쪽 떠 있는 막대로 */
 @media (max-width: 720px) {
   .shell { padding: 0; display: block; }
@@ -153,6 +187,13 @@ input:focus, select:focus { outline: 2px solid #d0d0d5; outline-offset: 0; }
   .rail .logo { display: none; }
   .rail a { width: auto; height: auto; flex: 1; padding: 6px 0; gap: 2px; }
   .rail a small { display: block; font-size: .65rem; color: #fff; }
+  .rail { gap: 0; padding: 6px 2px; }
+  .rail a small { font-size: .6rem; }
+  .cal-day { min-height: 52px; padding: 4px; }
+  .ev { font-size: 0; padding: 0; height: 5px; border-radius: 3px; background: var(--muted); }
+  .ev.more { display: none; }
+  .pack-item.step { flex-wrap: wrap; }
+  .pack-item .due { margin-left: 26px; }
   .week { grid-template-columns: 1fr; }
   .day { min-height: 0; }
   .stat .big { font-size: 2.4rem; }

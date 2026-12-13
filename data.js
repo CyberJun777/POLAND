@@ -117,9 +117,77 @@ const PACKING = {
   ],
 };
 
+// 교환학생 절차. 날짜는 본교·UAM 일정마다 달라서 각 단계에 내가 마감일을 넣으면 캘린더에 뜬다.
+// 출처: UAM 교환학생 안내(erasmus.amu.edu.pl), 2026/27 fact sheet, 주한 폴란드 대사관 비자 안내
+const STEPS = [
+  { phase: "선발", items: [
+    { id: "home-apply", title: "본교 교환학생 지원·선발", desc: "본교 국제처 공고에 따라 지원. 지원 학교로 UAM 선택" },
+    { id: "nomination", title: "본교가 UAM에 나를 지명(nomination)", desc: "본교 담당자가 UAM에 보냄. 가을학기·1년 지명 마감 5월 31일 (2026/27 기준, 봄학기는 확인 필요)" },
+  ]},
+  { phase: "UAM 지원", items: [
+    { id: "usosirk", title: "UAM 지원서 제출 (USOSirk)", desc: "지명 후 메일로 오는 링크로 지원. 지명 때 쓴 이메일 하나만 계속 쓸 것 (비자·보안 때문)" },
+    { id: "la", title: "학습계약서(Learning Agreement) 작성·승인", desc: "들을 과목을 본교·UAM 양쪽에서 승인. 영어 강의 목록은 amupie.amu.edu.pl" },
+    { id: "acceptance", title: "입학허가서 원본 받기", desc: "비자에 원본 필요: 우편 원본 또는 UAM이 대사관 e-Doręczenia로 직접 보낸 것. 교환학생·학비 면제 문구가 있어야 함" },
+    { id: "dorm", title: "기숙사 신청 → 입주 허가서 받기", desc: "비자의 거주지 증빙 서류로 씀" },
+  ]},
+  { phase: "비자·출국 준비", items: [
+    { id: "insurance", title: "보험 가입", desc: "해외 치료비 3만 유로 이상, 폴란드 체류 기간 전체 보장" },
+    { id: "flight", title: "왕복 항공권 예약", desc: "출발일 = 비자 신청서의 입국일 = 보험 시작일로 맞출 것" },
+    { id: "funds", title: "재정 증빙 준비", desc: "신용카드 한도 증명서(우편본) 등. 부모님 보증이면 재정보증서 공증·아포스티유" },
+    { id: "visa-book", title: "e-Konsulat 방문 예약 · 신청서 작성", desc: "신청서 수정은 예약 취소 후 다시 작성해야 함" },
+    { id: "visa-submit", title: "대사관에 비자 서류 제출", desc: "입국 최소 15일 전까지. 심사 평균 15일(최대 30일), 그동안 여권은 대사관에" },
+    { id: "visa-get", title: "비자 붙은 여권 받기", desc: "예약 없이 방문. 월·화 15:30–16:00, 수·목 11:30–12:00" },
+  ]},
+  { phase: "도착 후", items: [
+    { id: "move-in", title: "기숙사 입주", desc: "" },
+    { id: "orientation", title: "오리엔테이션 참석 · 학생증", desc: "UAM 국제교류처 안내 메일 확인" },
+    { id: "la-change", title: "학습계약서 변경 (필요하면)", desc: "수강 변경 기간 안에 본교·UAM 승인" },
+  ]},
+  { phase: "귀국 전", items: [
+    { id: "confirm-stay", title: "체류 확인서 (Confirmation of Stay) 받기", desc: "본교 제출용" },
+    { id: "transcript", title: "성적증명서 (Transcript of Records) 확인", desc: "학점 인정에 필요" },
+    { id: "move-out", title: "기숙사 퇴실 · 보증금 정산", desc: "" },
+  ]},
+];
+
+// 주한 폴란드 대사관 「유학 목적 폴란드 내셔널 비자 체크리스트」 2026-08-01 기준, 교환학생 항목. 제출할 때 이 순서대로 정렬해야 함.
+const VISA = {
+  checkedAt: "2026-08-01",
+  page: "https://www.gov.pl/web/hanguk/visa-type-d",
+  book: "https://secure.e-konsulat.gov.pl/placowki/196",
+  fee: 339390,
+  dailyPln: 70,
+  docs: [
+    ["신청서", "e-Konsulat에서 작성 후 인쇄·서명. 37번 칸에 Seoul과 제출일, 38번에 여권과 같은 서명"],
+    ["사진 2장", "3.5×4.5cm, 흰 배경, 6개월 이내, 보정 없음"],
+    ["여권", "비자 만료일 뒤로 90일 이상 유효, 빈 사증 면 2장 이상"],
+    ["여권 사본", "인적 사항 면"],
+    ["보험 증서", "해외 치료비 최소 3만 유로, 체류 기간 전체 보장"],
+    ["왕복 항공권", "예약 확인서 또는 구매한 표. 비자 기간은 귀국일과 보험 종료일 중 이른 날까지"],
+    ["재학증명서", "국문 또는 영문"],
+    ["입학허가서 원본", "교환학생 · 학비 면제 문구 필수. 우편 원본 또는 e-Doręczenia (ePUAP는 안 됨)"],
+    ["기숙사 입주 허가서", "또는 내 이름이 적힌 임대 계약서"],
+    ["재정 증빙", "신용카드 한도 증명서(우편본·한도이력조회서, 온라인 발급 불가) 등. 한국 계좌 잔액증명은 안 됨"],
+    ["(부모님 보증 시) 재정보증서 + 가족관계증명서", "보증인 본인이 직접 서명 공증 + 아포스티유"],
+    ["모든 서류 사본", "원본을 돌려받으려면 사본을 따로 묶어 함께 제출"],
+    ["비자 수수료", "대사관에서 현금만, 환불 안 됨"],
+  ],
+  steps: [
+    "입학허가서·기숙사 허가서·보험·항공권·재정 증빙을 먼저 모은다",
+    "e-Konsulat에서 방문 예약하며 신청서 작성 → 인쇄·서명",
+    "대사관 방문 (서울 종로구 삼청로 20-1). 본인만 접수, 월·화 13:30–15:30 / 수·목 09:30–11:30",
+    "수수료 현금 납부, 서류는 체크리스트 순서대로",
+    "심사 평균 15일 (최대 30일). 그동안 여권은 대사관 보관",
+    "여권 수령: 예약 없이, 월·화 15:30–16:00 / 수·목 11:30–12:00",
+  ],
+};
+
 const LINKS = [
   ["UAM 국제교류 (International Relations Office)", "https://amu.edu.pl/en"],
   ["지리학부 (WNGiG)", "https://wngig.amu.edu.pl"],
   ["USOSweb: 수강·성적", "https://usosweb.amu.edu.pl"],
+  ["UAM 교환학생 지원 방법", "https://erasmus.amu.edu.pl/en/incoming-students2/how-to-apply"],
+  ["영어 강의 목록 (AMUPIE)", "https://amupie.amu.edu.pl"],
+  ["주한 폴란드 대사관: 국가비자 D", "https://www.gov.pl/web/hanguk/visa-type-d"],
   ["포즈난 대중교통 ZTM", "https://www.ztm.poznan.pl"],
 ];

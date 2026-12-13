@@ -1,13 +1,25 @@
 // AMU 쪽 RSS를 모아 notices.json으로 저장한다. 브라우저는 CORS 때문에 직접 못 읽어서 GitHub Actions가 매일 돌린다.
 // 실행: node tools/fetch-notices.mjs
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 export const FEEDS = [
-  { src: "AMU 교환학생처", url: "https://erasmus.amu.edu.pl/en/rss" },
-  { src: "야기엔카 기숙사", url: "https://zbyszkouam.web.amu.edu.pl/feed/" },
-  { src: "AMU 뉴스", url: "https://amu.edu.pl/en/rss" },
+  { src: "AMU 교환학생처", url: "https://erasmus.amu.edu.pl/en/rss", lang: "en" },
+  { src: "야기엔카 기숙사", url: "https://zbyszkouam.web.amu.edu.pl/feed/", lang: "pl" },
+  { src: "AMU 뉴스", url: "https://amu.edu.pl/en/rss", lang: "en" },
 ];
+
+// MyMemory 무료 번역(키 없음). 한도를 넘으면 200과 함께 경고문을 돌려주므로 그것도 실패로 본다.
+// shortcut: 익명 한도는 하루 수천 자, 공지가 많아지면 DeepL/Gemini로 바꿀 것
+export function pickTranslation(json) {
+  const t = json?.responseData?.translatedText;
+  if (Number(json?.responseStatus) !== 200 || !t || /MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(t)) return "";
+  return clean(t);
+}
+async function translate(text, lang) {
+  const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text.slice(0, 450))}&langpair=${lang}|ko`;
+  return pickTranslation(await (await fetch(url)).json());
+}
 
 const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 const clean = (s = "") => s
@@ -41,7 +53,19 @@ async function main() {
   }
   if (!items.length) throw new Error("모든 피드 실패: notices.json을 덮어쓰지 않음");
   items.sort((a, b) => b.date.localeCompare(a.date));
-  await writeFile(new URL("../notices.json", import.meta.url), JSON.stringify({ items }, null, 1) + "\n");
+
+  // 전에 번역해 둔 제목은 다시 쓰고, 새 글만 번역한다
+  const file = new URL("../notices.json", import.meta.url);
+  const old = await readFile(file, "utf8").then((s) => JSON.parse(s).items, () => []);
+  const done = new Map(old.filter((o) => o.ko).map((o) => [o.link + o.title, o.ko]));
+  for (const i of items) {
+    i.ko = done.get(i.link + i.title) || "";
+    if (i.ko) continue;
+    const lang = FEEDS.find((f) => f.src === i.src).lang;
+    try { i.ko = await translate(i.title, lang); } catch (e) { console.error(`번역 실패: ${e.message}`); }
+    if (!i.ko) break; // 한도 초과면 나머지는 내일
+  }
+  await writeFile(file, JSON.stringify({ items }, null, 1) + "\n");
   console.log(`notices.json: ${items.length}건`);
 }
 

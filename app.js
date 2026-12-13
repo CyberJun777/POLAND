@@ -57,7 +57,7 @@ async function renderNotices() {
   }
   const list = noticesAll ? notices : notices.slice(0, 6);
   $("#notices").innerHTML = list.map((n) => `<li><span>${n.src === "야기엔카 기숙사" ? "🏠" : n.src === "AMU 교환학생처" ? "🌍" : "🎓"}</span>
-    <div class="txt"><a href="${esc(n.link)}" target="_blank" rel="noopener"><b>${esc(n.title)}</b></a><small>${esc(n.src)}${n.date ? " · " + fmtDate(n.date) : ""}</small></div><span>↗</span></li>`).join("");
+    <div class="txt"><a href="${esc(n.link)}" target="_blank" rel="noopener"><b>${esc(n.ko || n.title)}</b></a>${n.ko ? `<small>${esc(n.title)}</small>` : ""}<small>${esc(n.src)}${n.date ? " · " + fmtDate(n.date) : ""}</small></div><span>↗</span></li>`).join("");
   $("#notices-more").hidden = notices.length <= 6;
   $("#notices-more").textContent = noticesAll ? "접기" : `더 보기 (${notices.length}건)`;
 }

@@ -1,7 +1,14 @@
 // 실행: node --test tools/
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseFeed } from "./fetch-notices.mjs";
+import { parseFeed, pickTranslation } from "./fetch-notices.mjs";
+
+test("MyMemory: ok, quota warning, error", () => {
+  assert.equal(pickTranslation({ responseStatus: 200, responseData: { translatedText: "화재 경보 점검 &amp; 안내" } }), "화재 경보 점검 & 안내");
+  assert.equal(pickTranslation({ responseStatus: 200, responseData: { translatedText: "MYMEMORY WARNING: YOU USED ALL AVAILABLE FREE TRANSLATIONS FOR TODAY" } }), "");
+  assert.equal(pickTranslation({ responseStatus: 429, responseData: { translatedText: "x" } }), "");
+  assert.equal(pickTranslation(null), "");
+});
 
 test("RSS item", () => {
   const xml = `<rss><channel><item><title><![CDATA[Przegląd &amp; test]]></title><link>https://a.pl/x</link><pubDate>Wed, 09 Dec 2026 10:48:03 +0000</pubDate></item></channel></rss>`;

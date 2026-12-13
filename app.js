@@ -38,15 +38,30 @@ function renderHome() {
   $("#class-count").textContent = `등록한 과목 ${cls.length}개`;
 
   const today = isoDate(new Date());
-  const next = allEvents().filter((e) => e.date >= today && !e.done).slice(0, 4);
+  const next = allEvents().filter((e) => e.date >= today && !e.done && e.kind !== "amu").slice(0, 4);
   $("#upcoming").innerHTML = next.length
     ? next.map((e) => `<li data-date="${e.date}"><span>${KIND[e.kind]}</span><div class="txt"><b>${esc(e.title)}</b><small>${fmtDate(e.date)}</small></div><span class="dist">${dLabel(e.date)}</span></li>`).join("")
     : `<li class="empty">출국일이나 절차 마감일을 넣으면 여기에 보입니다</li>`;
+  renderNotices();
 }
 $("#upcoming").addEventListener("click", (e) => {
   const d = e.target.closest("[data-date]")?.dataset.date; if (!d) return;
   calMonth = new Date(d + "T00:00"); calDay = d; location.hash = "calendar";
 });
+// notices.json은 GitHub Actions(tools/fetch-notices.mjs)가 매일 새로 만든다
+let notices = null, noticesAll = false;
+async function renderNotices() {
+  if (!notices) {
+    try { notices = (await (await fetch("notices.json", { cache: "no-cache" })).json()).items; }
+    catch { $("#notices").innerHTML = `<li class="empty">공지를 불러오지 못했습니다</li>`; return; }
+  }
+  const list = noticesAll ? notices : notices.slice(0, 6);
+  $("#notices").innerHTML = list.map((n) => `<li><span>${n.src === "야기엔카 기숙사" ? "🏠" : n.src === "AMU 교환학생처" ? "🌍" : "🎓"}</span>
+    <div class="txt"><a href="${esc(n.link)}" target="_blank" rel="noopener"><b>${esc(n.title)}</b></a><small>${esc(n.src)}${n.date ? " · " + fmtDate(n.date) : ""}</small></div><span>↗</span></li>`).join("");
+  $("#notices-more").hidden = notices.length <= 6;
+  $("#notices-more").textContent = noticesAll ? "접기" : `더 보기 (${notices.length}건)`;
+}
+$("#notices-more").addEventListener("click", () => { noticesAll = !noticesAll; renderNotices(); });
 $("#dday-date").addEventListener("change", (e) => { save("pg.dday", e.target.value); renderHome(); });
 
 /* ── 폴란드어 ── */
@@ -251,11 +266,11 @@ function dLabel(s) {
   const n = Math.round((new Date(s + "T00:00") - new Date(isoDate(new Date()) + "T00:00")) / 864e5);
   return n === 0 ? "오늘" : n > 0 ? "D-" + n : "D+" + -n;
 }
-const KIND = { dday: "✈️", step: "📋", mine: "📌" };
+const KIND = { dday: "✈️", step: "📋", mine: "📌", amu: "🎓" };
 
-// 캘린더에 뜨는 것: 출국일 + 마감일 넣은 절차 + 내 일정
+// 캘린더에 뜨는 것: 출국일 + 마감일 넣은 절차 + 내 일정 + AMU 학사 일정
 function allEvents() {
-  const out = [];
+  const out = AMU_CAL.map(([date, title]) => ({ date, title, kind: "amu" }));
   const dday = load("pg.dday", "");
   if (dday) out.push({ date: dday, title: "출국", kind: "dday" });
   const st = load("pg.steps", {});

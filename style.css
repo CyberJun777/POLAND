@@ -191,6 +191,8 @@ input:focus, select:focus { outline: 2px solid #d0d0d5; outline-offset: 0; }
 .ev { font-style: normal; font-size: .7rem; border-radius: 5px; padding: 1px 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: var(--panel); }
 .ev.dday { background: var(--rail); color: #fff; }
 .ev.step { background: var(--accent-soft); color: var(--accent); }
+.ev.amu { background: #e3e6ee; color: #3b4a6b; }
+#notices-more { margin-top: 8px; }
 .ev.done { text-decoration: line-through; opacity: .6; }
 .ev.more { background: none; color: var(--muted); }
 
